@@ -1,0 +1,152 @@
+{
+  "name": "2nd Semester 2025-2026",
+  "startDate": "2026-01-22",
+  "endDate": "2026-06-11",
+  "scheduleProfiles": [
+    {
+      "id": "secondary",
+      "name": "Secondary",
+      "periodLabels": [
+        "Period 1",
+        "Period 2",
+        "Recess",
+        "Period 3",
+        "Period 4",
+        "Period 5",
+        "Lunch",
+        "Period 6",
+        "Period 7",
+        "Period 8"
+      ],
+      "periodTimes": [
+        { "start": "08:13", "end": "08:58" },
+        { "start": "09:02", "end": "09:47" },
+        { "start": "09:47", "end": "09:57" },
+        { "start": "09:57", "end": "10:42" },
+        { "start": "10:46", "end": "11:31" },
+        { "start": "11:34", "end": "12:15" },
+        { "start": "12:15", "end": "13:02" },
+        { "start": "13:02", "end": "13:47" },
+        { "start": "13:51", "end": "14:36" },
+        { "start": "14:40", "end": "15:25" }
+      ],
+      "daysOfWeek": ["monday", "tuesday", "wednesday", "thursday", "friday"],
+      "enabled": true
+    },
+    {
+      "id": "elementary",
+      "name": "Elementary",
+      "periodLabels": [
+        "Period 1",
+        "Period 2",
+        "Recess 1",
+        "Period 3",
+        "Period 4",
+        "Lunch",
+        "Period 5",
+        "Period 6",
+        "Recess 2",
+        "Period 7",
+        "Period 8"
+      ],
+      "periodTimes": [
+        { "start": "08:00", "end": "08:45" },
+        { "start": "08:45", "end": "09:30" },
+        { "start": "09:30", "end": "09:45" },
+        { "start": "09:45", "end": "10:30" },
+        { "start": "10:30", "end": "11:15" },
+        { "start": "11:15", "end": "12:00" },
+        { "start": "12:05", "end": "12:50" },
+        { "start": "12:50", "end": "13:35" },
+        { "start": "13:35", "end": "13:50" },
+        { "start": "13:50", "end": "14:35" },
+        { "start": "14:35", "end": "15:20" }
+      ],
+      "daysOfWeek": ["monday", "tuesday", "wednesday", "thursday", "friday"],
+      "enabled": true
+    },
+    {
+      "id": "pre_k",
+      "name": "Pre-K",
+      "periodLabels": [
+        "Period 1",
+        "Period 2",
+        "Period 3",
+        "Period 4",
+        "Period 5",
+        "Period 6",
+        "Period 7",
+        "Period 8",
+        "Period 9",
+        "Period 10",
+        "Period 11",
+        "Period 12",
+        "Period 13",
+        "Period 14",
+        "Period 15",
+        "Period 16"
+      ],
+      "periodTimes": [
+        { "start": "07:50", "end": "08:05" },
+        { "start": "08:05", "end": "08:40" },
+        { "start": "08:45", "end": "09:15" },
+        { "start": "09:20", "end": "09:40" },
+        { "start": "09:40", "end": "10:10" },
+        { "start": "10:10", "end": "10:50" },
+        { "start": "10:50", "end": "11:10" },
+        { "start": "11:10", "end": "11:15" },
+        { "start": "11:15", "end": "11:45" },
+        { "start": "11:45", "end": "12:00" },
+        { "start": "12:00", "end": "13:00" },
+        { "start": "13:00", "end": "13:30" },
+        { "start": "13:30", "end": "13:50" },
+        { "start": "13:50", "end": "14:20" },
+        { "start": "14:20", "end": "15:00" },
+        { "start": "15:00", "end": "15:25" }
+      ],
+      "daysOfWeek": ["monday", "tuesday", "wednesday", "thursday", "friday"],
+      "enabled": true
+    }
+  ],
+  "defaultScheduleProfileByTeacherType": {
+    "secondary_teacher": "secondary",
+    "elementary_teacher": "elementary",
+    "preschool_prek_teacher": "pre_k",
+    "teacher_assistant": "secondary",
+    "ell_teacher": "secondary",
+    "specials_teacher": "secondary"
+  },
+  "periodsPerDay": 10,
+  "periodLabels": ["Period 1", "Period 2", "Recess", "Period 3", "Period 4", "Period 5", "Lunch", "Period 6", "Period 7", "Period 8"],
+  "periodTimes": [
+    { "start": "08:13", "end": "08:58" },
+    { "start": "09:02", "end": "09:47" },
+    { "start": "09:47", "end": "09:57" },
+    { "start": "09:57", "end": "10:42" },
+    { "start": "10:46", "end": "11:31" },
+    { "start": "11:34", "end": "12:15" },
+    { "start": "12:15", "end": "13:02" },
+    { "start": "13:02", "end": "13:47" },
+    { "start": "13:51", "end": "14:36" },
+    { "start": "14:40", "end": "15:25" }
+  ],
+  "daysOfWeek": ["monday", "tuesday", "wednesday", "thursday", "friday"],
+  "holidays": [
+    "2026-02-16",
+    "2026-02-17",
+    "2026-02-18",
+    "2026-02-19",
+    "2026-02-20",
+    "2026-04-03",
+    "2026-04-20",
+    "2026-04-21",
+    "2026-05-01",
+    "2026-05-25",
+    "2026-06-04"
+  ],
+  "defaultMaxSubsPerWeek": 5,
+  "notificationDefaults": {
+    "email": true,
+    "whatsapp": false
+  }
+}

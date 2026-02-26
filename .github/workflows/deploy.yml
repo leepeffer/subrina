@@ -1,0 +1,137 @@
+name: Deploy to Firebase
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Validate required deploy variables
+        run: |
+          required_vars=(
+            APP_BASE_URL
+            FIREBASE_PROJECT_ID
+            NEXT_PUBLIC_FIREBASE_API_KEY
+            NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+            NEXT_PUBLIC_FIREBASE_PROJECT_ID
+            NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+            NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+            NEXT_PUBLIC_FIREBASE_APP_ID
+          )
+          for key in "${required_vars[@]}"; do
+            value="${!key:-}"
+            if [ -z "$value" ]; then
+              echo "$key GitHub variable is required."
+              exit 1
+            fi
+          done
+        env:
+          APP_BASE_URL: ${{ vars.APP_BASE_URL }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+
+      - name: Export build-time env
+        run: |
+          {
+            echo "NEXT_PUBLIC_FIREBASE_API_KEY=${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}"
+            echo "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}"
+            echo "NEXT_PUBLIC_FIREBASE_PROJECT_ID=${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}"
+            echo "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}"
+            echo "NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}"
+            echo "NEXT_PUBLIC_FIREBASE_APP_ID=${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}"
+            echo "DEMO_READ_ONLY=${{ vars.DEMO_READ_ONLY || 'false' }}"
+            echo "DEMO_DISABLE_AI=${{ vars.DEMO_DISABLE_AI || 'false' }}"
+            echo "DEMO_DISABLE_TELEGRAM=${{ vars.DEMO_DISABLE_TELEGRAM || 'false' }}"
+            echo "DEMO_DISABLE_TOKEN_MANAGEMENT=${{ vars.DEMO_DISABLE_TOKEN_MANAGEMENT || 'false' }}"
+          } >> "$GITHUB_ENV"
+
+      - run: npm ci
+      - run: npm run build:cli
+      - run: npm run build
+
+      # We use the CLI directly to include the --force flag 
+      # which handles the Artifact Registry cleanup policy automatically.
+      - name: Deploy to Firebase
+        run: |
+          if [ "${{ vars.DEMO_DISABLE_TELEGRAM || 'false' }}" != "true" ] && [ -z "${{ secrets.TELEGRAM_WEBHOOK_ADMIN_EMAILS }}" ]; then
+            echo "TELEGRAM_WEBHOOK_ADMIN_EMAILS GitHub secret is required."
+            exit 1
+          fi
+
+          {
+            echo "APP_BASE_URL=${{ vars.APP_BASE_URL }}"
+            echo "FIREBASE_PROJECT_ID=${{ vars.FIREBASE_PROJECT_ID }}"
+            echo "AUTH_ALLOW_ALL=${{ vars.AUTH_ALLOW_ALL || 'false' }}"
+            echo "AUTH_ALLOWED_DOMAINS=${{ vars.AUTH_ALLOWED_DOMAINS }}"
+            echo "AUTH_ALLOWED_EMAILS=${{ vars.AUTH_ALLOWED_EMAILS }}"
+            echo "DEMO_READ_ONLY=${{ vars.DEMO_READ_ONLY || 'false' }}"
+            echo "DEMO_DISABLE_AI=${{ vars.DEMO_DISABLE_AI || 'false' }}"
+            echo "DEMO_DISABLE_TELEGRAM=${{ vars.DEMO_DISABLE_TELEGRAM || 'false' }}"
+            echo "DEMO_DISABLE_TOKEN_MANAGEMENT=${{ vars.DEMO_DISABLE_TOKEN_MANAGEMENT || 'false' }}"
+            echo "NEXT_PUBLIC_FIREBASE_API_KEY=${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}"
+            echo "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}"
+            echo "NEXT_PUBLIC_FIREBASE_PROJECT_ID=${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}"
+            echo "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}"
+            echo "NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}"
+            echo "NEXT_PUBLIC_FIREBASE_APP_ID=${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}"
+            echo "TELEGRAM_WEBHOOK_ADMIN_EMAILS=${{ secrets.TELEGRAM_WEBHOOK_ADMIN_EMAILS }}"
+            echo "SCHOOL_TIMEZONE=${{ vars.SCHOOL_TIMEZONE || 'America/Sao_Paulo' }}"
+          } > .env
+
+          # Optional AI/runtime secrets for Telegram General Agent + parser.
+          if [ -n "${{ secrets.OPENROUTER_API_KEY }}" ]; then
+            echo "OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}" >> .env
+          fi
+          if [ -n "${{ secrets.OPENAI_API_KEY }}" ]; then
+            echo "OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}" >> .env
+          fi
+          if [ -n "${{ secrets.ANTHROPIC_API_KEY }}" ]; then
+            echo "ANTHROPIC_API_KEY=${{ secrets.ANTHROPIC_API_KEY }}" >> .env
+          fi
+          if [ -n "${{ secrets.TELEGRAM_AGENT_API_TOKEN }}" ]; then
+            echo "TELEGRAM_AGENT_API_TOKEN=${{ secrets.TELEGRAM_AGENT_API_TOKEN }}" >> .env
+          fi
+
+          # Optional defaults (can still be overridden from Settings UI).
+          if [ -n "${{ vars.TELEGRAM_INTENT_AI_ENABLED }}" ]; then
+            echo "TELEGRAM_INTENT_AI_ENABLED=${{ vars.TELEGRAM_INTENT_AI_ENABLED }}" >> .env
+          fi
+          if [ -n "${{ vars.TELEGRAM_GENERAL_AGENT_ENABLED }}" ]; then
+            echo "TELEGRAM_GENERAL_AGENT_ENABLED=${{ vars.TELEGRAM_GENERAL_AGENT_ENABLED }}" >> .env
+          fi
+          if [ -n "${{ vars.TELEGRAM_INTENT_AI_PROVIDER }}" ]; then
+            echo "TELEGRAM_INTENT_AI_PROVIDER=${{ vars.TELEGRAM_INTENT_AI_PROVIDER }}" >> .env
+          fi
+          if [ -n "${{ vars.TELEGRAM_INTENT_AI_MODEL }}" ]; then
+            echo "TELEGRAM_INTENT_AI_MODEL=${{ vars.TELEGRAM_INTENT_AI_MODEL }}" >> .env
+          fi
+          if [ -n "${{ vars.TELEGRAM_INTENT_AI_REASONING_LEVEL }}" ]; then
+            echo "TELEGRAM_INTENT_AI_REASONING_LEVEL=${{ vars.TELEGRAM_INTENT_AI_REASONING_LEVEL }}" >> .env
+          fi
+
+          # 1. Write the secret string to a temporary file
+          echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}' > gcp-key.json
+          
+          # 2. Run the deploy with the path to that file and the --force flag
+          export GOOGLE_APPLICATION_CREDENTIALS=$(pwd)/gcp-key.json
+          npx firebase-tools@latest deploy --force --project "${{ vars.FIREBASE_PROJECT_ID }}"
+          
+          # 3. Clean up the key file
+          rm gcp-key.json
+          rm .env
+        env:
+          FIREBASE_CLI_EXPERIMENTS: webframeworks

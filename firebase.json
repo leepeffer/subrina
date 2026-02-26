@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "source": ".",
+    "frameworksBackend": {
+      "region": "us-east1"
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

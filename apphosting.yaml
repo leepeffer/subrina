@@ -1,0 +1,40 @@
+env:
+  - variable: OPENAI_OAUTH_CLIENT_ID
+    value: "<your-openai-oauth-client-id>"
+    availability:
+      - RUNTIME
+
+  - variable: OPENAI_OAUTH_CLIENT_SECRET
+    secret: openai-oauth-client-secret
+    availability:
+      - RUNTIME
+
+  - variable: TELEGRAM_BOT_TOKEN
+    secret: telegram-bot-token
+    availability:
+      - RUNTIME
+
+  - variable: TELEGRAM_WEBHOOK_SECRET
+    secret: telegram-webhook-secret
+    availability:
+      - RUNTIME
+
+  - variable: OPENAI_OAUTH_REDIRECT_URI
+    value: "https://<your-domain>/api/ai/openai/oauth/callback"
+    availability:
+      - RUNTIME
+
+  - variable: OPENAI_OAUTH_SCOPES
+    value: "openid profile email offline_access"
+    availability:
+      - RUNTIME
+
+  - variable: OPENAI_OAUTH_AUTHORIZE_URL
+    value: "https://auth.openai.com/oauth/authorize"
+    availability:
+      - RUNTIME
+
+  - variable: OPENAI_OAUTH_TOKEN_URL
+    value: "https://auth.openai.com/oauth/token"
+    availability:
+      - RUNTIME
